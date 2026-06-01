@@ -1,0 +1,24 @@
+name            = "dictum-auth"
+main            = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# KV namespace for per-user rate-limit counters
+# After creating: wrangler kv namespace create DICTUM_KV
+# Paste the returned id below
+[[kv_namespaces]]
+binding = "DICTUM_KV"
+id      = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Routes — these paths are handled by this Worker.
+# Everything else (static assets) is served by Cloudflare Pages.
+[[routes]]
+pattern = "dictum-lang.dev/api/*"
+zone_name = "dictum-lang.dev"
+
+# Secrets — set via: wrangler secret put SECRET_NAME
+# Do NOT put real values here. This file is committed to git.
+# [vars] is for non-secret config only.
+[vars]
+APP_BASE_URL    = "https://dictum-lang.dev"
+FLY_BACKEND_URL = "https://dictum-web.fly.dev"

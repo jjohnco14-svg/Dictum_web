@@ -1,0 +1,45 @@
+app    = "dictum-web"
+primary_region = "sin"   # Singapore — closest to PH
+
+[build]
+  # Uses the existing Dockerfile in dictum-web/
+  # No changes needed to Dockerfile
+
+[env]
+  PORT            = "8080"
+  DICTUM_REPO     = "/app"
+  DICTUM_DATA_DIR = "/data"
+
+[http_service]
+  internal_port        = 8080
+  force_https          = true
+  auto_stop_machines   = true          # sleep after 15 min idle
+  auto_start_machines  = true          # wake on first request (~3s cold start)
+  min_machines_running = 0             # 0 = scale to zero (free tier)
+  [http_service.concurrency]
+    type       = "requests"
+    soft_limit = 25
+    hard_limit = 30
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "256mb"
+
+[[mounts]]
+  source      = "dictum_data"
+  destination = "/data"
+  # Create with: fly volumes create dictum_data --region sin --size 1
+
+# Secrets — set via: fly secrets set KEY=value
+# Do NOT put real values here.
+# Required secrets:
+#   JWT_SECRET
+#   GOOGLE_CLIENT_ID
+#   GOOGLE_CLIENT_SECRET
+#   STRIPE_SECRET_KEY
+#   STRIPE_WEBHOOK_SECRET
+#   STRIPE_PRICE_ID
+#   TURSO_URL
+#   TURSO_TOKEN
+#   APP_BASE_URL
+#   CF_WORKER_URL     ← new: points to CF Worker so rate-limits delegate to CF KV

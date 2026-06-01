@@ -1,0 +1,40 @@
+# /etc/systemd/system/dictum.service
+# Oracle Cloud Ubuntu — Dictum Web Server
+#
+# Install:
+#   sudo cp dictum.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable dictum
+#   sudo systemctl start dictum
+#
+# Logs:  sudo journalctl -u dictum -f
+# Stop:  sudo systemctl stop dictum
+
+[Unit]
+Description=Dictum Web Server
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/dictum-web
+
+# Load all env vars from .env file
+EnvironmentFile=/home/ubuntu/dictum-web/.env
+
+# Server entry point — works because PYTHONPATH includes repo root
+ExecStart=/usr/bin/python3 dictum-web/server.py
+
+# Restart on crash, wait 5s between attempts
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dictum
+
+[Install]
+WantedBy=multi-user.target
